@@ -1,0 +1,67 @@
+<div class="page-layout">
+  <app-sidebar></app-sidebar>
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Publications</h1>
+      <p>Browse and search the research database</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+      <div class="search-bar">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="onSearch()" placeholder="Search by title, abstract, keyword..." />
+      </div>
+      <select class="domain-filter" [(ngModel)]="selectedDomain" (ngModelChange)="onDomainFilter()">
+        <option value="">All Domains</option>
+        <option *ngFor="let d of domains" [value]="d.id">{{ d.name }}</option>
+      </select>
+    </div>
+
+    <!-- AI Result Banner -->
+    <div class="ai-result-banner" *ngIf="aiMode">
+      <div class="ai-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        AI Search
+      </div>
+      <p *ngIf="!aiLoading && aiSummary">{{ aiSummary }}</p>
+      <div class="mini-spinner" *ngIf="aiLoading"></div>
+      <button class="btn btn-ghost btn-sm" (click)="clearAi()">✕ Clear</button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div><span>Loading publications...</span>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid-3" *ngIf="!loading">
+      <div class="pub-card card" *ngFor="let p of filtered" [routerLink]="['/publications', p.id]">
+        <div class="pub-card-top">
+          <span class="badge badge-domain" *ngIf="p.domain">{{ p.domain.name }}</span>
+          <span class="pub-year">{{ p.publicationDate | date:'yyyy' }}</span>
+        </div>
+        <h3 class="pub-card-title">{{ p.title }}</h3>
+        <p class="pub-card-abstract">{{ p.abstract_ | slice:0:130 }}{{ (p.abstract_ || '').length > 130 ? '...' : '' }}</p>
+       <div class="pub-card-footer">
+        <div class="authors">
+         <span class="author-chip" *ngFor="let r of p.researchers | slice:0:2">{{ r.firstName[0] }}. {{ r.lastName }}</span>
+         <span class="author-more" *ngIf="p.researchers && p.researchers.length > 2">+{{ p.researchers.length - 2 }}</span>
+        </div>
+        <div class="card-actions">
+         <span class="doi-tag" *ngIf="p.doi">DOI</span>
+         <a class="download-btn" *ngIf="p.filePath" (click)="downloadFile(p.filePath); $event.stopPropagation()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          PDF
+         </a>
+        </div>
+      </div>
+    </div>
+
+      <div class="empty-state" *ngIf="!filtered.length">
+        <h3>No publications found</h3>
+        <p>Try adjusting your search or filters</p>
+      </div>
+    </div>
+  </main>
+</div>

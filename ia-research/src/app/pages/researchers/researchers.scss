@@ -1,0 +1,13 @@
+.filters-bar { display: flex; gap: 12px; margin-bottom: 24px; }
+.search-bar { flex: 1; }
+.domain-filter { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); padding: 10px 16px; font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; min-width: 180px; &:focus { border-color: var(--accent); } }
+
+.researcher-card { cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.researcher-avatar {
+  width: 52px; height: 52px; border-radius: 14px; font-size: 18px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+h3 { font-size: 16px; }
+.researcher-bio { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.researcher-email { font-size: 12px; color: var(--text-dim); margin-top: auto; }

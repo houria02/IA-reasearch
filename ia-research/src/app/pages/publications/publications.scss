@@ -1,0 +1,42 @@
+.filters-bar { display: flex; gap: 12px; margin-bottom: 24px; align-items: center; }
+.search-bar { flex: 1; }
+.domain-filter {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); padding: 10px 16px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+  outline: none; cursor: pointer; min-width: 180px;
+  &:focus { border-color: var(--accent); }
+}
+
+.ai-result-banner {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+  background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(0,212,170,0.05));
+  border: 1px solid rgba(108,99,255,0.2); border-radius: var(--radius); padding: 16px 20px;
+  p { flex: 1; font-size: 14px; color: var(--text-muted); }
+}
+.ai-badge {
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+  background: var(--accent); color: #fff; border-radius: 20px; font-size: 12px; font-weight: 600;
+  white-space: nowrap;
+}
+
+.pub-card { cursor: pointer; display: flex; flex-direction: column; gap: 12px; }
+.pub-card-top { display: flex; justify-content: space-between; align-items: center; }
+.pub-year { font-size: 12px; color: var(--text-dim); }
+.pub-card-title { font-size: 16px; font-weight: 600; line-height: 1.4; flex: 1; }
+.pub-card-abstract { font-size: 13px; color: var(--text-muted); line-height: 1.6; flex: 1; }
+.pub-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+.authors { display: flex; gap: 6px; flex-wrap: wrap; }
+.author-chip { font-size: 12px; background: var(--surface2); padding: 3px 8px; border-radius: 4px; color: var(--text-muted); }
+.author-more { font-size: 12px; color: var(--text-dim); }
+.doi-tag { font-size: 11px; background: rgba(0,212,170,0.1); color: var(--accent2); padding: 3px 8px; border-radius: 4px; }
+.mini-spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.card-actions { display: flex; align-items: center; gap: 8px; }
+.download-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(0,212,170,0.1); color: var(--accent2);
+  border: 1px solid rgba(0,212,170,0.2); border-radius: 6px;
+  padding: 4px 10px; font-size: 12px; font-weight: 500;
+  transition: all 0.15s; text-decoration: none;
+  &:hover { background: rgba(0,212,170,0.2); }
+}

@@ -1,0 +1,48 @@
+<div class="page-layout">
+  <app-sidebar></app-sidebar>
+  <main class="main-content">
+    <div class="loading-state" *ngIf="loading"><div class="spinner"></div></div>
+    <ng-container *ngIf="!loading && pub">
+      <div class="back-link" routerLink="/publications">← Back to publications</div>
+      <div class="detail-hero">
+        <div class="detail-meta-row">
+          <span class="badge badge-domain" *ngIf="pub.domain">{{ pub.domain.name }}</span>
+          <span class="meta-text">{{ pub.publicationDate | date:'d MMMM yyyy' }}</span>
+          <span class="meta-text" *ngIf="pub.doi">DOI: {{ pub.doi }}</span>
+        </div>
+        <h1>{{ pub.title }}</h1>
+        <div class="author-row">
+          <div class="author-pill" *ngFor="let r of pub.researchers" [routerLink]="['/researchers', r.id]">
+            <div class="author-av">{{ r.firstName[0] }}</div>
+            <span>{{ r.firstName }} {{ r.lastName }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <div class="abstract-section">
+          <h2>Abstract</h2>
+          <p>{{ pub.abstract_ || 'No abstract available.' }}</p>
+        </div>
+
+        <div class="ai-panel" *ngIf="pub.abstract_">
+          <div class="ai-header">
+            <div class="ai-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+            <h3>AI Summary</h3>
+            <button class="btn btn-ghost btn-sm" *ngIf="!aiSummary && !aiLoading" (click)="generateSummary()">Generate</button>
+          </div>
+          <div class="mini-spinner" *ngIf="aiLoading"></div>
+          <p class="ai-text" *ngIf="aiSummary">{{ aiSummary }}</p>
+        </div>
+
+        <div class="download-section" *ngIf="pub.filePath">
+  <h2>Download</h2>
+  <button class="btn btn-primary" (click)="downloadFile()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Download PDF
+  </button>
+</div>
+      </div>
+    </ng-container>
+  </main>
+</div>

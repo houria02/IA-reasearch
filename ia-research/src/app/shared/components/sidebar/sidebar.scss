@@ -1,0 +1,67 @@
+.sidebar {
+  position: fixed; top: 0; left: 0; width: var(--sidebar-w);
+  height: 100vh; background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 100;
+}
+
+.sidebar-brand {
+  display: flex; align-items: center; gap: 12px;
+  padding: 24px 20px; border-bottom: 1px solid var(--border);
+}
+.brand-icon {
+  width: 36px; height: 36px; background: var(--accent);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  color: #fff; box-shadow: 0 4px 12px var(--accent-glow);
+}
+.brand-name {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px;
+}
+
+.sidebar-nav {
+  flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px;
+  overflow-y: auto;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  color: var(--text-muted); font-size: 14px; font-weight: 500;
+  transition: all 0.15s; cursor: pointer;
+  &:hover { background: var(--surface2); color: var(--text); }
+  &.active {
+    background: rgba(108,99,255,0.12); color: var(--accent);
+    svg { color: var(--accent); }
+  }
+  svg { flex-shrink: 0; }
+}
+.nav-separator {
+  height: 1px; background: var(--border); margin: 12px 0;
+}
+
+.sidebar-footer {
+  padding: 16px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.user-info {
+  flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0;
+}
+.user-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.user-name {
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.user-role { font-size: 11px; }
+
+.logout-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-dim); padding: 6px; border-radius: 6px;
+  transition: all 0.15s;
+  &:hover { background: rgba(255,77,109,0.1); color: var(--danger); }
+}

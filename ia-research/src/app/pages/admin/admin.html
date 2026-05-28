@@ -1,0 +1,229 @@
+<div class="page-layout">
+  <app-sidebar></app-sidebar>
+  <main class="main-content">
+    <div class="page-header"><h1>Admin Panel</h1><p>Manage all platform data</p></div>
+    <div class="admin-tabs">
+      <button *ngFor="let t of tabs" [class.active]="activeTab === t.key" (click)="activeTab = t.key">{{ t.label }}</button>
+    </div>
+
+    <!-- Publications Tab -->
+    <div *ngIf="activeTab === 'publications'">
+      <div class="tab-actions">
+        <button class="btn btn-ghost" (click)="extractAllContent()" [disabled]="extractLoading">
+          <span *ngIf="extractLoading" class="mini-spinner"></span>
+          <svg *ngIf="!extractLoading" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12" y2="16"/>
+          </svg>
+          {{ extractLoading ? 'Extracting...' : 'Extract PDF Content' }}
+        </button>
+        <button class="btn btn-primary" (click)="openModal('publication')">+ Add Publication</button>
+      </div>
+
+      <div class="extract-result card" *ngIf="extractResult">
+        <span class="success-text">✓ {{ extractResult.success }} extracted</span>
+        <span class="failed-text" *ngIf="extractResult.failed > 0">✗ {{ extractResult.failed }} failed</span>
+      </div>
+
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>Title</th><th>Domain</th><th>Date</th><th>PDF</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of publications">
+              <td><strong>{{ p.title }}</strong></td>
+              <td><span class="badge badge-domain" *ngIf="p.domain">{{ p.domain.name }}</span></td>
+              <td>{{ p.publicationDate | date:'MMM yyyy' }}</td>
+              <td>
+                <span class="content-badge" *ngIf="p.content">✓ Extracted</span>
+                <span class="content-badge no-content" *ngIf="!p.content">No content</span>
+              </td>
+              <td><button class="btn btn-danger btn-sm" (click)="deletePublication(p.id)">Delete</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Researchers Tab -->
+    <div *ngIf="activeTab === 'researchers'">
+      <div class="tab-actions">
+        <button class="btn btn-primary" (click)="openModal('researcher')">+ Add Researcher</button>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Domain</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let r of researchers">
+              <td><strong>{{ r.firstName }} {{ r.lastName }}</strong></td>
+              <td>{{ r.email }}</td>
+              <td><span class="badge badge-domain" *ngIf="r.domain">{{ r.domain.name }}</span></td>
+              <td><button class="btn btn-danger btn-sm" (click)="deleteResearcher(r.id)">Delete</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Domains Tab -->
+    <div *ngIf="activeTab === 'domains'">
+      <div class="tab-actions">
+        <button class="btn btn-primary" (click)="openModal('domain')">+ Add Domain</button>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Name</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let d of domains">
+              <td>{{ d.id }}</td>
+              <td>{{ d.name }}</td>
+              <td><button class="btn btn-danger btn-sm" (click)="deleteDomain(d.id)">Delete</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Users Tab -->
+    <div *ngIf="activeTab === 'users'">
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Change Role</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let u of users">
+              <td><strong>{{ u.username }}</strong></td>
+              <td>{{ u.email }}</td>
+              <td><span class="badge" [class]="'badge-' + roleBadge(u.role)">{{ u.role }}</span></td>
+              <td>
+                <select class="role-select" [(ngModel)]="u.role" (change)="updateRole(u.id, u.role)">
+                  <option value="USER">USER</option>
+                  <option value="MODERATOR">MODERATOR</option>
+                  <option value="ADMIN">ADMIN</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+
+        <!-- Publication form -->
+        <ng-container *ngIf="modalType === 'publication'">
+          <h2>Add Publication</h2>
+          <div class="form-grid">
+            <div class="input-group" style="grid-column:1/-1">
+              <label>Title</label>
+              <input type="text" [(ngModel)]="pubForm.title" placeholder="Publication title" />
+            </div>
+            <div class="input-group" style="grid-column:1/-1">
+              <label>Abstract</label>
+              <textarea [(ngModel)]="pubForm.abstract_" placeholder="Publication abstract..."></textarea>
+            </div>
+            <div class="input-group">
+              <label>DOI</label>
+              <input type="text" [(ngModel)]="pubForm.doi" placeholder="10.xxxx/xxxxx" />
+            </div>
+            <div class="input-group">
+              <label>Date</label>
+              <input type="date" [(ngModel)]="pubForm.publicationDate" />
+            </div>
+            <div class="input-group" style="grid-column:1/-1">
+              <label>Domain</label>
+              <select [(ngModel)]="pubForm.domainId">
+                <option value="">Select domain</option>
+                <option *ngFor="let d of domains" [value]="d.id">{{ d.name }}</option>
+              </select>
+            </div>
+            <div class="input-group" style="grid-column:1/-1">
+              <label>PDF Source</label>
+              <div class="pdf-source-tabs">
+                <button type="button" [class.active]="pubForm.sourceType === 'url'"
+                        (click)="pubForm.sourceType = 'url'">URL arXiv</button>
+                <button type="button" [class.active]="pubForm.sourceType === 'file'"
+                        (click)="pubForm.sourceType = 'file'">Upload File</button>
+              </div>
+              <input *ngIf="pubForm.sourceType === 'url'"
+                     type="text" [(ngModel)]="pubForm.fileUrl"
+                     placeholder="https://arxiv.org/pdf/1706.03762" />
+              <div class="file-upload-zone" *ngIf="pubForm.sourceType === 'file'"
+                   (click)="fileInput.click()"
+                   (dragover)="$event.preventDefault()"
+                   (drop)="onFileDrop($event)">
+                <input #fileInput type="file" accept=".pdf" style="display:none"
+                       (change)="onFileSelect($event)" />
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <p *ngIf="!selectedFile">Drag & drop or <span class="browse-link">browse</span></p>
+                <p *ngIf="selectedFile" class="file-selected">✓ {{ selectedFile.name }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" (click)="closeModal()">Cancel</button>
+            <button class="btn btn-primary" (click)="submitPublication()" [disabled]="uploadLoading">
+              <span *ngIf="uploadLoading" class="mini-spinner"></span>
+              {{ uploadLoading ? 'Saving...' : 'Save' }}
+            </button>
+          </div>
+        </ng-container>
+
+        <!-- Researcher form -->
+        <ng-container *ngIf="modalType === 'researcher'">
+          <h2>Add Researcher</h2>
+          <div class="form-grid">
+            <div class="input-group">
+              <label>First Name</label>
+              <input type="text" [(ngModel)]="resForm.firstName" />
+            </div>
+            <div class="input-group">
+              <label>Last Name</label>
+              <input type="text" [(ngModel)]="resForm.lastName" />
+            </div>
+            <div class="input-group">
+              <label>Email</label>
+              <input type="email" [(ngModel)]="resForm.email" />
+            </div>
+            <div class="input-group">
+              <label>Domain</label>
+              <select [(ngModel)]="resForm.domainId">
+                <option value="">Select domain</option>
+                <option *ngFor="let d of domains" [value]="d.id">{{ d.name }}</option>
+              </select>
+            </div>
+            <div class="input-group" style="grid-column:1/-1">
+              <label>Bio</label>
+              <textarea [(ngModel)]="resForm.bio" placeholder="Researcher biography..."></textarea>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" (click)="closeModal()">Cancel</button>
+            <button class="btn btn-primary" (click)="submitResearcher()">Save</button>
+          </div>
+        </ng-container>
+
+        <!-- Domain form -->
+        <ng-container *ngIf="modalType === 'domain'">
+          <h2>Add Domain</h2>
+          <div class="input-group">
+            <label>Name</label>
+            <input type="text" [(ngModel)]="domainName" placeholder="e.g. Machine Learning" />
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" (click)="closeModal()">Cancel</button>
+            <button class="btn btn-primary" (click)="submitDomain()">Save</button>
+          </div>
+        </ng-container>
+
+      </div>
+    </div>
+  </main>
+</div>

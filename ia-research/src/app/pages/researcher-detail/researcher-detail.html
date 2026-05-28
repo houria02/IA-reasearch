@@ -1,0 +1,31 @@
+<div class="page-layout">
+  <app-sidebar></app-sidebar>
+  <main class="main-content">
+    <div class="loading-state" *ngIf="loading"><div class="spinner"></div></div>
+    <ng-container *ngIf="!loading && researcher">
+      <div class="back-link" routerLink="/researchers">← Back to researchers</div>
+      <div class="profile-hero">
+        <div class="profile-avatar">{{ researcher.firstName[0] }}{{ researcher.lastName[0] }}</div>
+        <div class="profile-info">
+          <h1>{{ researcher.firstName }} {{ researcher.lastName }}</h1>
+          <div class="profile-meta">
+            <span class="badge badge-domain" *ngIf="researcher.domain">{{ researcher.domain.name }}</span>
+            <span class="email">{{ researcher.email }}</span>
+          </div>
+          <p class="bio" *ngIf="researcher.bio">{{ researcher.bio }}</p>
+        </div>
+      </div>
+      <div class="pubs-section">
+        <h2>Publications ({{ publications.length }})</h2>
+        <div class="grid-2">
+          <div class="pub-card card" *ngFor="let p of publications" [routerLink]="['/publications', p.id]">
+            <span class="badge badge-domain" *ngIf="p.domain">{{ p.domain.name }}</span>
+            <h3>{{ p.title }}</h3>
+            <p class="pub-abstract">{{ p.abstract_ | slice:0:110 }}...</p>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="!publications.length"><h3>No publications yet</h3></div>
+      </div>
+    </ng-container>
+  </main>
+</div>

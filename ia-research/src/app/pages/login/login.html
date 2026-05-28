@@ -1,0 +1,49 @@
+<div class="login-wrap">
+  <div class="login-left">
+    <div class="glow-orb glow-1"></div>
+    <div class="glow-orb glow-2"></div>
+    <div class="hero-content">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <h1>IA Research<br>Platform</h1>
+      <p>Your gateway to cutting-edge research, publications and scientific collaboration.</p>
+      <div class="stats-row">
+        <div class="stat"><span class="stat-val">500+</span><span class="stat-label">Publications</span></div>
+        <div class="stat"><span class="stat-val">120+</span><span class="stat-label">Researchers</span></div>
+        <div class="stat"><span class="stat-val">30+</span><span class="stat-label">Domains</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="form-card">
+      <div class="form-tabs">
+        <button [class.tab-active]="mode === 'login'" (click)="mode = 'login'">Sign in</button>
+        <button [class.tab-active]="mode === 'register'" (click)="mode = 'register'">Register</button>
+      </div>
+
+      <form (ngSubmit)="submit()">
+        <div class="input-group" *ngIf="mode === 'register'">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="email" name="email" placeholder="you@example.com" required />
+        </div>
+        <div class="input-group">
+          <label>Username</label>
+          <input type="text" [(ngModel)]="username" name="username" placeholder="your_username" required autocomplete="username" />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" [(ngModel)]="password" name="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+
+        <div class="error-msg" *ngIf="error">{{ error }}</div>
+
+        <button type="submit" class="btn btn-primary submit-btn" [disabled]="loading">
+          <span *ngIf="loading" class="mini-spinner"></span>
+          <span>{{ mode === 'login' ? 'Sign in' : 'Create account' }}</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
